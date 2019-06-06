@@ -30,7 +30,8 @@ images = [
   Windows('x86_64', 'static'),
 ]
 ```
-Each image is a python class (`Ubuntu` extends `Linux` which extends `Dockerfile`). This is where a new OS or OS version can be added.
+Each image is a python class (`Ubuntu` extends `Linux` which extends `Dockerfile`). This is where a new OS or OS version can be added. Additionally you can see that you can specify an architecture (either `arm32v7` or `x86_64`, `i386` or `i686` are deprecated, but possibly can be supported too).
+
 This Dockerfile class representation is used to create a docker image that's going to be used in Travis to build the project for that particular distribution.
 
 The `docker.py --help` command will show a list of available commands for building images, pushing them to docker hub and generate the `.travis.yml` file.
@@ -50,8 +51,18 @@ shell script that will be run by default by the docker image
 #### configuration-${distribution_name_and_version}.cmake
 CMake configuration file that will be passed to the build system via the `cmake -C <initial-cache>` command argument. For instance in debian it will set the `CPACK_GENERATOR` variable to `DEB` and sets the debian dependencies.
 
-#### <distribution>-package-checker.sh
+#### ${distribution}-package-checker.sh
 If the distribution supports it (currently `.deb.` and `.rpm` are supported) this script will install the generated package into the docker subsystem in order to check its consistency.
+
+### travis.yml
+The command `docker.py generate-travis-yml` will create the `travis.yml` configuration file and dump it to stdout (if you're happy with it, you can use a regular shell redirection to write it to the project root `.travis.yml` file).
+
+It will collect all the configured docker images (the list present in `docker.py`) and create a build matrix with a different environment for each one of them.
+It also accepts the following parameters:
+ - ` -e|--exclude-image <image-filter>` exclude images matching the `<image-filter>` pattern from Travis build. At the moment of writing, I'm excluding arm images from the build, since they're too slow (they have to run with `qemu-arm-static`)
+ - `-s|--skip-tests <image-filter>` skips running tests on images that contain the `<image-filter>` parameter. This can be useful to skip running Windows tests (executables) on a Linux docker container, for instance, or running Arm tests which are going to be very slow.
+
+Other travis parameters such as trigger conditions, environment variables, scripts and commands invoked are hardcoded in the `travis.py` file.
 
 ## Development Workflow
 Planetary Imager `master` branch is protected, which means development is done into feature branches, and commits into master are only done only via Pull Requests on github.
