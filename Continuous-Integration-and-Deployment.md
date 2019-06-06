@@ -35,6 +35,23 @@ This Dockerfile class representation is used to create a docker image that's goi
 
 The `docker.py --help` command will show a list of available commands for building images, pushing them to docker hub and generate the `.travis.yml` file.
 
+It also has a `package` subcommand, which can be used both to test images locally and build packages. Travis also uses the `docker.py package` command to generate new packages.
+
+### support/docker/snippets directory
+
+This directory contains the `Dockerfile` snippets that are going to be interpolated and concatenated by the `Dockerfile` python classes to generate a single `Dockerfile` to create the docker image. It can contains variables in the form of `%{Variable_Name}` that will be interpolated by the python classes.
+
+### support/docker/files directory
+This directory contains files that will be used during the build process.
+
+#### entrypoint
+shell script that will be run by default by the docker image
+
+#### configuration-${distribution_name_and_version}.cmake
+CMake configuration file that will be passed to the build system via the `cmake -C <initial-cache>` command argument. For instance in debian it will set the `CPACK_GENERATOR` variable to `DEB` and sets the debian dependencies.
+
+#### <distribution>-package-checker.sh
+If the distribution supports it (currently `.deb.` and `.rpm` are supported) this script will install the generated package into the docker subsystem in order to check its consistency.
 
 ## Development Workflow
 Planetary Imager `master` branch is protected, which means development is done into feature branches, and commits into master are only done only via Pull Requests on github.
