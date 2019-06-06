@@ -7,7 +7,34 @@ PlanetaryImager build page is here: [https://travis-ci.org/GuLinux/PlanetaryImag
 
 The CI settings file [.travis.yml](https://github.com/GuLinux/PlanetaryImager/blob/master/.travis.yml) should *not* be edited manually.
 
-There's a [python script](https://github.com/GuLinux/PlanetaryImager/blob/master/support/docker/docker.py) that manages both building the docker images for the build system and also generates `.travis.yml` using whatever images are available.  
+There's a [python script](https://github.com/GuLinux/PlanetaryImager/blob/master/support/docker/docker.py) that manages both building the docker images for the build system and also generates `.travis.yml` using whatever images are available.
+
+### docker.py
+Main entry point for the build system and CI settings file management.
+Inside it you can notice a list of images:
+```
+images = [
+  Ubuntu('19.04', 'x86_64'),
+  Ubuntu('19.04', 'arm32v7'),
+  Ubuntu('18.04', 'x86_64'),
+  Ubuntu('18.04', 'arm32v7'),
+  Ubuntu('16.04', 'x86_64'),
+  Ubuntu('16.04', 'arm32v7'),
+  Debian('stretch', 'x86_64'),
+  Debian('stretch', 'arm32v7'),
+  Debian('buster', 'x86_64'),
+  Debian('buster', 'arm32v7'),
+  Fedora('29', 'x86_64'),
+  Fedora('30', 'x86_64'),
+  Fedora('31', 'x86_64'),
+  Windows('x86_64', 'static'),
+]
+```
+Each image is a python class (`Ubuntu` extends `Linux` which extends `Dockerfile`). This is where a new OS or OS version can be added.
+This Dockerfile class representation is used to create a docker image that's going to be used in Travis to build the project for that particular distribution.
+
+The `docker.py --help` command will show a list of available commands for building images, pushing them to docker hub and generate the `.travis.yml` file.
+
 
 ## Development Workflow
 Planetary Imager `master` branch is protected, which means development is done into feature branches, and commits into master are only done only via Pull Requests on github.
